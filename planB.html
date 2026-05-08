@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Lotify Plan B</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f5f7fb;
+overflow:hidden;
+transition:.3s;
+}
+
+/* DARK MODE */
+
+body.dark{
+background:#111827;
+color:white;
+}
+
+/* LAYOUT */
+
+.container{
+display:flex;
+height:100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+width:420px;
+background:white;
+padding:28px;
+overflow:auto;
+border-right:1px solid #eee;
+transition:.3s;
+}
+
+body.dark .sidebar{
+background:#1f2937;
+border-color:#374151;
+}
+
+/* BACK */
+
+.back{
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+margin-bottom:25px;
+}
+
+/* TITLE */
+
+.title{
+font-size:40px;
+margin-bottom:18px;
+}
+
+/* DESC */
+
+.desc{
+font-size:18px;
+line-height:1.8;
+color:#6b7280;
+margin-bottom:30px;
+}
+
+body.dark .desc{
+color:#d1d5db;
+}
+
+/* CARDS */
+
+.card{
+background:white;
+padding:26px;
+border-radius:26px;
+margin-bottom:22px;
+border:2px solid #eee;
+transition:.3s;
+}
+
+body.dark .card{
+background:#111827;
+border-color:#374151;
+}
+
+/* TEXT */
+
+.card h2{
+font-size:28px;
+margin-bottom:18px;
+}
+
+.card p{
+font-size:17px;
+margin-bottom:12px;
+color:#6b7280;
+}
+
+body.dark .card p{
+color:#d1d5db;
+}
+
+/* BUTTON */
+
+.btn{
+width:100%;
+padding:17px;
+border:none;
+border-radius:16px;
+font-size:17px;
+font-weight:bold;
+cursor:pointer;
+margin-top:18px;
+background:#2563eb;
+color:white;
+}
+
+/* MAP */
+
+.map{
+flex:1;
+}
+
+#map{
+width:100%;
+height:100%;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+
+.container{
+flex-direction:column;
+}
+
+.sidebar{
+width:100%;
+height:50%;
+}
+
+.map{
+height:50%;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+<!-- BACK -->
+
+<div class="back"
+onclick="history.back()">
+
+← Back
+
+</div>
+
+<!-- TITLE -->
+
+<h1 class="title"
+id="titleText">
+
+Plan B Parking
+
+</h1>
+
+<!-- DESC -->
+
+<p class="desc"
+id="descText">
+
+Alternative nearby parking options within less than 1 KM from your searched location.
+
+</p>
+
+<!-- CARD 1 -->
+
+<div class="card">
+
+<h2 id="parking1">
+Parking
+</h2>
+
+<p>
+📍 0.5 km away
+</p>
+
+<p>
+🚶 5 min walk
+</p>
+
+<p>
+🅿️ 22 spaces available
+</p>
+
+<button class="btn"
+onclick="confirmParking('Nearby Parking')"
+id="confirmText1">
+
+Confirm Now
+
+</button>
+
+</div>
+
+<!-- CARD 2 -->
+
+<div class="card">
+
+<h2 id="parking2">
+Parking
+</h2>
+
+<p>
+📍 0.8 km away
+</p>
+
+<p>
+🚶 8 min walk
+</p>
+
+<p>
+🅿️ 12 spaces available
+</p>
+
+<button class="btn"
+onclick="confirmParking('Backup Parking')"
+id="confirmText2">
+
+Confirm Now
+
+</button>
+
+</div>
+
+</div>
+
+<!-- MAP -->
+
+<div class="map">
+
+<div id="map"></div>
+
+</div>
+
+</div>
+
+<script>
+
+/* =========================
+DARK MODE
+========================= */
+
+if(localStorage.getItem("darkMode")==="on"){
+document.body.classList.add("dark")
+}
+
+/* =========================
+LANGUAGE
+========================= */
+
+const currentLang=
+localStorage.getItem("lang") || "en"
+
+if(currentLang==="ar"){
+
+document.documentElement.lang="ar"
+document.documentElement.dir="rtl"
+
+document.getElementById("titleText").innerText=
+"الخطة البديلة"
+
+document.getElementById("descText").innerText=
+"مواقف بديلة قريبة ضمن أقل من 1 كم من الموقع الذي بحثت عنه."
+
+document.getElementById("confirmText1").innerText=
+"تأكيد الآن"
+
+document.getElementById("confirmText2").innerText=
+"تأكيد الآن"
+
+}
+
+/* =========================
+SEARCHED PLACE
+========================= */
+
+const searchedPlace=
+localStorage.getItem("searchedPlace") || "Extra"
+
+/* =========================
+DYNAMIC NAMES
+========================= */
+
+document.getElementById("parking1").innerText=
+searchedPlace + " Nearby Parking"
+
+document.getElementById("parking2").innerText=
+searchedPlace + " Backup Parking"
+
+/* =========================
+CONFIRM
+========================= */
+
+function confirmParking(name){
+
+localStorage.setItem(
+"selectedParking",
+searchedPlace + " " + name
+)
+
+window.location.href=
+"confirm.html"
+
+}
+
+/* =========================
+MAP
+========================= */
+
+const map=
+L.map('map').setView(
+[27.0174,49.6225],
+14
+)
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+maxZoom:19
+}
+).addTo(map)
+
+/* =========================
+REAL LOCATION SEARCH
+========================= */
+
+const query=
+searchedPlace +
+" Jubail Industrial City Saudi Arabia"
+
+fetch(
+`https://nominatim.openstreetmap.org/search?format=json&q=${query}`
+)
+
+.then(res=>res.json())
+
+.then(data=>{
+
+if(data.length>0){
+
+const lat=
+parseFloat(data[0].lat)
+
+const lon=
+parseFloat(data[0].lon)
+
+map.setView([lat,lon],16)
+
+/* MAIN LOCATION */
+
+L.marker([lat,lon])
+
+.addTo(map)
+
+.bindPopup(searchedPlace)
+
+.openPopup()
+
+/* PLAN B MARKERS */
+
+L.circleMarker(
+[lat+0.002,lon+0.001],
+{
+radius:12,
+fillColor:"#22c55e",
+color:"#fff",
+weight:2,
+fillOpacity:1
+}
+).addTo(map)
+
+L.circleMarker(
+[lat-0.002,lon+0.002],
+{
+radius:12,
+fillColor:"#3b82f6",
+color:"#fff",
+weight:2,
+fillOpacity:1
+}
+).addTo(map)
+
+}
+
+})
+
+</script>
+
+</body>
+</html>

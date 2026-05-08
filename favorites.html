@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parking Details</title>
+<style>
+body{margin:0;font-family:'Segoe UI',sans-serif;background:#f5f7fb;color:#111827}
+.navbar{background:#1f2937;color:white;padding:15px;text-align:center;font-weight:bold;position:relative}
+.back{position:absolute;left:15px;cursor:pointer}
+.container{padding:20px}
+.card{background:white;border-radius:18px;padding:18px;margin-bottom:15px;box-shadow:0 4px 12px rgba(0,0,0,0.05)}
+.header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.header h2{margin:0 0 6px}
+.status{display:inline-block;color:white;padding:6px 12px;border-radius:20px;font-size:13px}
+.status.available{background:#16a34a}
+.status.nearly{background:#f59e0b}
+.status.full{background:#dc2626}
+.heart{font-size:24px;cursor:pointer;user-select:none}
+.info{color:#4b5563;line-height:1.8;margin-top:10px}
+.small{color:#6b7280;font-size:14px}
+.confidence-bar{background:#e5e7eb;height:12px;border-radius:20px;overflow:hidden;margin-top:10px}
+.confidence-fill{height:100%;background:#f59e0b}
+.verify-btn{width:100%;padding:14px;background:#16a34a;color:white;border:none;border-radius:14px;font-size:16px;cursor:pointer;margin-top:10px}
+.plan-btn{width:100%;padding:14px;border:none;border-radius:14px;font-size:15px;cursor:pointer;margin-top:10px}
+.wait{background:#f3f4f6;color:#111827}
+.compare{background:#2563eb;color:white}
+.alternative{background:#10b981;color:white}
+.alt-box{border:1px solid #d1fae5;background:#ecfdf5;border-radius:15px;padding:14px;margin-top:10px}
+</style>
+</head>
+<body>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div class="navbar">
+    <span class="back" onclick="window.location.href='search.html'">&larr;</span>
+    Parking Details
+</div>
+
+<div class="container">
+    <div class="card">
+        <div class="header">
+            <div>
+                <h2 id="parkingName">Parking Location</h2>
+                <p class="small" id="updatedText">Last updated: 10 min ago - 12 verifications</p>
+            </div>
+
+            <div class="heart" id="favoriteHeart" onclick="toggleFavorite()">&#9825;</div>
+        </div>
+
+        <span class="status full" id="parkingStatus">Full</span>
+
+        <div class="info">
+            <span id="distanceLine">Distance: 0.2 km away</span><br>
+            <span id="walkLine">Walk: 2 min walk</span><br>
+            <span id="spotsLine">Spots: 0 spots available</span><br>
+            <span id="trendLine">Trend: Getting busier</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Verify Current Status</h3>
+        <p class="small">Are you at this location? Help others by confirming the current parking status.</p>
+        <button id="verifyBtn" class="verify-btn" onclick="verifyStatus()">Verify Status</button>
+    </div>
+
+    <div class="card">
+        <h3>Data Confidence</h3>
+        <p class="small" id="confidenceText">Medium confidence</p>
+
+        <div class="confidence-bar">
+            <div class="confidence-fill" id="confidenceFill"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Best Arrival Time</h3>
+        <p><strong id="arrivalTime">8:40 PM - 9:10 PM</strong></p>
+        <p class="small">Optimal time to find available parking.</p>
+    </div>
+
+    <div class="card">
+        <h3>Plan B - Alternative Suggestion</h3>
+
+        <div class="alt-box">
+            <strong>Riverside Walk Garage</strong><br>
+            <span class="small">Nearly Full - 0.6 km away - 7 min walk - 5 spots available</span>
+        </div>
+
+        <button class="plan-btn wait" onclick="window.location.href='search.html'">Wait 10 min</button>
+        <button class="plan-btn compare" onclick="window.location.href='compare.html'">Compare Options</button>
+        <button class="plan-btn alternative" onclick="openParkingDetails('Riverside Walk Garage')">Go to Alternative</button>
+    </div>
+</div>
+
+<script src="parking-data.js"></script>
+<script>
+let currentParking = getParkingByName(localStorage.getItem("selectedParking"));
+let confidence = currentParking.confidence;
+
+function renderParkingDetails() {
+    document.getElementById("parkingName").textContent = currentParking.name;
+    document.getElementById("updatedText").textContent = "Last updated: " + currentParking.updated + " - " + currentParking.verifications + " verifications";
+    document.getElementById("distanceLine").textContent = "Distance: " + currentParking.distance;
+    document.getElementById("walkLine").textContent = "Walk: " + currentParking.walk;
+    document.getElementById("spotsLine").textContent = "Spots: " + currentParking.spots;
+    document.getElementById("trendLine").textContent = "Trend: " + currentParking.trend;
+    document.getElementById("arrivalTime").textContent = currentParking.bestArrival;
+    document.getElementById("confidenceText").textContent = currentParking.confidenceText;
+    document.getElementById("confidenceFill").style.width = confidence + "%";
+    document.getElementById("confidenceFill").style.background = confidence >= 80 ? "#16a34a" : "#f59e0b";
+
+    const status = document.getElementById("parkingStatus");
+    status.textContent = currentParking.status;
+    status.className = "status " + currentParking.statusClass;
+
+    updateFavoriteIcon();
+}
+
+const supabaseClient = supabase.createClient('https://xyrdbggfxixixsszdmsi.supabase.co', 'sb_publishable_108ePsR12azCWzU4Qm_X1A_OcSzLtEN');
+
+async function verifyStatus() {
+    const btn = document.getElementById("verifyBtn");
+
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    
+    if (!user) {
+        alert("Please login first!");
+        window.location.href = 'signup.html';
+        return;
+    }
+
+    const { data: profile, error: fetchError } = await supabaseClient
+        .from('profiles')
+        .select('verifications_count')
+        .eq('id', user.id)
+        .single();
+
+    if (fetchError) {
+        console.error("Error fetching profile:", fetchError);
+        return;
+    }
+
+    const currentCount = profile ? profile.verifications_count : 0;
+
+    const { error: updateError } = await supabaseClient
+        .from('profiles')
+        .update({ verifications_count: currentCount + 1 })
+        .eq('id', user.id);
+
+    if (!updateError) {
+        
+        if (confidence < 95) confidence += 10;
+        document.getElementById("confidenceFill").style.width = confidence + "%";
+        
+        btn.textContent = "Verified";
+        btn.style.background = "#9ca3af";
+        btn.disabled = true;
+    } else {
+        console.error("Error updating count:", updateError);
+        alert("Failed to save verification.");
+    }
+}
+function updateFavoriteIcon() {
+    document.getElementById("favoriteHeart").innerHTML = isFavorite(currentParking.name) ? "&hearts;" : "&#9825;";
+}
+
+function toggleFavorite() {
+    toggleFavoriteParking(currentParking.name);
+    updateFavoriteIcon();
+}
+
+renderParkingDetails();
+</script>
+
+</body>
+</html>

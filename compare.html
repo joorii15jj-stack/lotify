@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Lotify Compare</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f5f7fb;
+padding:40px;
+transition:.3s;
+}
+
+/* DARK MODE */
+
+body.dark{
+background:#111827;
+color:white;
+}
+
+/* BACK */
+
+.back{
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+margin-bottom:25px;
+}
+
+/* ALERT */
+
+.alert{
+background:#fee2e2;
+padding:22px;
+border-radius:20px;
+margin-bottom:35px;
+color:#b91c1c;
+font-weight:bold;
+line-height:1.8;
+font-size:17px;
+}
+
+/* TITLE */
+
+.title{
+font-size:46px;
+margin-bottom:14px;
+}
+
+.sub{
+font-size:19px;
+color:#6b7280;
+margin-bottom:45px;
+line-height:1.8;
+}
+
+body.dark .sub{
+color:#d1d5db;
+}
+
+/* CARDS */
+
+.cards{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:28px;
+}
+
+/* CARD */
+
+.card{
+background:white;
+padding:32px;
+border-radius:30px;
+border:2px solid #eee;
+transition:.3s;
+}
+
+body.dark .card{
+background:#1f2937;
+border-color:#374151;
+}
+
+.recommended{
+border:3px solid #22c55e;
+}
+
+/* STATUS */
+
+.status{
+display:inline-block;
+padding:10px 18px;
+border-radius:22px;
+font-weight:bold;
+margin-bottom:22px;
+font-size:15px;
+}
+
+.green{
+background:#dcfce7;
+color:#15803d;
+}
+
+.yellow{
+background:#fef9c3;
+color:#a16207;
+}
+
+/* TEXT */
+
+.card h2{
+font-size:34px;
+margin-bottom:22px;
+}
+
+.info{
+font-size:18px;
+margin-bottom:14px;
+color:#6b7280;
+}
+
+body.dark .info{
+color:#d1d5db;
+}
+
+/* SCORE */
+
+.score{
+margin-top:28px;
+margin-bottom:20px;
+}
+
+.score-text{
+font-size:22px;
+font-weight:bold;
+margin-bottom:14px;
+}
+
+.bar{
+height:16px;
+background:#e5e7eb;
+border-radius:20px;
+overflow:hidden;
+}
+
+.fill-green{
+height:100%;
+width:96%;
+background:#22c55e;
+}
+
+.fill-yellow{
+height:100%;
+width:68%;
+background:#eab308;
+}
+
+/* BUTTONS */
+
+.btn{
+width:100%;
+padding:17px;
+border:none;
+border-radius:16px;
+font-size:17px;
+font-weight:bold;
+cursor:pointer;
+margin-top:22px;
+}
+
+.primary{
+background:#2563eb;
+color:white;
+}
+
+.secondary{
+background:#f1f5f9;
+}
+
+body.dark .secondary{
+background:#374151;
+color:white;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+
+.cards{
+grid-template-columns:1fr;
+}
+
+.title{
+font-size:38px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- BACK -->
+
+<div class="back"
+onclick="history.back()">
+
+← Back
+
+</div>
+
+<!-- ALERT -->
+
+<div class="alert"
+id="alertText">
+
+Your selected parking location is currently crowded.  
+Better nearby parking options were found within less than 1 KM.
+
+</div>
+
+<!-- TITLE -->
+
+<h1 class="title"
+id="titleText">
+
+Nearby Parking Options
+
+</h1>
+
+<p class="sub"
+id="subText">
+
+Smart parking comparison based on your searched location in Jubail Industrial City.
+
+</p>
+
+<!-- CARDS -->
+
+<div class="cards">
+
+<!-- CARD 1 -->
+
+<div class="card recommended">
+
+<div class="status green"
+id="recommendedText">
+
+Recommended
+
+</div>
+
+<h2 id="name1">
+Parking
+</h2>
+
+<div class="info">
+📍 0.3 km away
+</div>
+
+<div class="info">
+🚶 3 min walk
+</div>
+
+<div class="info">
+🅿️ 32 spaces available
+</div>
+
+<!-- SCORE -->
+
+<div class="score">
+
+<div class="score-text">
+96% Credibility 😊
+</div>
+
+<div class="bar">
+<div class="fill-green"></div>
+</div>
+
+</div>
+
+<button class="btn primary"
+onclick="confirmParking()"
+id="confirmBtn">
+
+Confirm Recommendation
+
+</button>
+
+</div>
+
+<!-- CARD 2 -->
+
+<div class="card">
+
+<div class="status yellow"
+id="busyText">
+
+Busy
+
+</div>
+
+<h2 id="name2">
+Parking
+</h2>
+
+<div class="info">
+📍 0.8 km away
+</div>
+
+<div class="info">
+🚶 7 min walk
+</div>
+
+<div class="info">
+🅿️ 10 spaces available
+</div>
+
+<!-- SCORE -->
+
+<div class="score">
+
+<div class="score-text">
+68% Credibility 😐
+</div>
+
+<div class="bar">
+<div class="fill-yellow"></div>
+</div>
+
+</div>
+
+<button class="btn secondary"
+onclick="window.location.href='planb.html'"
+id="planBtn">
+
+Plan B
+
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+/* =========================
+DARK MODE
+========================= */
+
+if(localStorage.getItem("darkMode")==="on"){
+document.body.classList.add("dark")
+}
+
+/* =========================
+LANGUAGE
+========================= */
+
+const currentLang=
+localStorage.getItem("lang") || "en"
+
+if(currentLang==="ar"){
+
+document.documentElement.lang="ar"
+document.documentElement.dir="rtl"
+
+document.getElementById("alertText").innerText=
+"الموقف الذي اخترته مزدحم حالياً، وتم العثور على مواقف أفضل قريبة منك ضمن أقل من 1 كم."
+
+document.getElementById("titleText").innerText=
+"خيارات المواقف القريبة"
+
+document.getElementById("subText").innerText=
+"مقارنة ذكية للمواقف بناءً على الموقع الذي بحثت عنه داخل الجبيل الصناعية."
+
+document.getElementById("recommendedText").innerText=
+"موصى به"
+
+document.getElementById("busyText").innerText=
+"مزدحم"
+
+document.getElementById("confirmBtn").innerText=
+"تأكيد الحجز"
+
+document.getElementById("planBtn").innerText=
+"الخطة البديلة"
+
+}
+
+/* =========================
+SEARCHED PLACE
+========================= */
+
+const searchedPlace=
+localStorage.getItem("searchedPlace") || "Extra"
+
+/* =========================
+DYNAMIC NAMES
+========================= */
+
+document.getElementById("name1").innerText=
+searchedPlace + " Main Parking"
+
+document.getElementById("name2").innerText=
+searchedPlace + " Alternative Parking"
+
+/* =========================
+CONFIRM
+========================= */
+
+function confirmParking(){
+
+localStorage.setItem(
+"selectedParking",
+searchedPlace + " Main Parking"
+)
+
+window.location.href=
+"confirm.html"
+
+}
+
+</script>
+
+</body>
+</html>

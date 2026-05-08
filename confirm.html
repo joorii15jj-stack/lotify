@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Lotify Confirm</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f5f7fb;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+transition:.3s;
+overflow:hidden;
+}
+
+/* DARK MODE */
+
+body.dark{
+background:#111827;
+color:white;
+}
+
+/* CARD */
+
+.card{
+width:560px;
+background:white;
+padding:45px;
+border-radius:34px;
+text-align:center;
+box-shadow:0 10px 30px rgba(0,0,0,.08);
+transition:.3s;
+}
+
+body.dark .card{
+background:#1f2937;
+}
+
+/* ICON */
+
+.icon{
+width:100px;
+height:100px;
+border-radius:50%;
+background:#dcfce7;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:48px;
+margin:auto;
+margin-bottom:28px;
+color:#16a34a;
+}
+
+/* TITLE */
+
+.title{
+font-size:42px;
+margin-bottom:18px;
+}
+
+/* TEXT */
+
+.desc{
+font-size:18px;
+line-height:1.8;
+color:#6b7280;
+margin-bottom:18px;
+}
+
+body.dark .desc{
+color:#d1d5db;
+}
+
+/* PARKING */
+
+.parking-name{
+font-size:28px;
+font-weight:bold;
+margin:25px 0;
+color:#2563eb;
+}
+
+/* BUTTONS */
+
+.btn{
+width:100%;
+padding:18px;
+border:none;
+border-radius:18px;
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+margin-top:18px;
+}
+
+.primary{
+background:#2563eb;
+color:white;
+}
+
+.secondary{
+background:#f1f5f9;
+}
+
+body.dark .secondary{
+background:#374151;
+color:white;
+}
+
+/* POPUP */
+
+.overlay{
+position:fixed;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.45);
+top:0;
+left:0;
+display:none;
+z-index:998;
+}
+
+.popup{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+width:430px;
+background:white;
+padding:35px;
+border-radius:30px;
+text-align:center;
+display:none;
+z-index:999;
+transition:.3s;
+}
+
+body.dark .popup{
+background:#1f2937;
+}
+
+/* POPUP TITLE */
+
+.popup h2{
+font-size:34px;
+margin-bottom:18px;
+}
+
+/* POPUP TEXT */
+
+.popup p{
+font-size:18px;
+line-height:1.7;
+color:#6b7280;
+margin-bottom:28px;
+}
+
+body.dark .popup p{
+color:#d1d5db;
+}
+
+/* FACES */
+
+.faces{
+display:flex;
+justify-content:center;
+gap:30px;
+margin-bottom:30px;
+}
+
+.face{
+font-size:60px;
+cursor:pointer;
+transition:.3s;
+}
+
+.face:hover{
+transform:scale(1.2);
+}
+
+.selected{
+transform:scale(1.25);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:650px){
+
+.card{
+width:92%;
+padding:30px;
+}
+
+.popup{
+width:90%;
+}
+
+.title{
+font-size:34px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- MAIN CARD -->
+
+<div class="card">
+
+<div class="icon">
+✓
+</div>
+
+<h1 class="title"
+id="titleText">
+
+Parking Booked
+
+</h1>
+
+<p class="desc"
+id="descText">
+
+Your parking reservation was completed successfully.
+
+</p>
+
+<div class="parking-name"
+id="parkingName">
+
+Parking
+
+</div>
+
+<p class="desc"
+id="descText2">
+
+Your digital parking confirmation is ready and your selected spot has been reserved.
+
+</p>
+
+<button class="btn primary"
+onclick="openRating()"
+id="continueBtn">
+
+Continue
+
+</button>
+
+<button class="btn secondary"
+onclick="window.location.href='home.html'"
+id="homeBtn">
+
+Return Home
+
+</button>
+
+</div>
+
+<!-- OVERLAY -->
+
+<div class="overlay"
+id="overlay"></div>
+
+<!-- POPUP -->
+
+<div class="popup"
+id="popup">
+
+<h2 id="popupTitle">
+
+Rate Parking
+
+</h2>
+
+<p id="popupDesc">
+
+How was your parking experience?
+
+</p>
+
+<!-- FACES -->
+
+<div class="faces">
+
+<div class="face"
+onclick="selectFace(this)">
+😞
+</div>
+
+<div class="face"
+onclick="selectFace(this)">
+😐
+</div>
+
+<div class="face"
+onclick="selectFace(this)">
+😊
+</div>
+
+</div>
+
+<button class="btn primary"
+onclick="submitRating()"
+id="submitBtn">
+
+Submit
+
+</button>
+
+</div>
+
+<script>
+
+/* =========================
+DARK MODE
+========================= */
+
+if(localStorage.getItem("darkMode")==="on"){
+document.body.classList.add("dark")
+}
+
+/* =========================
+LANGUAGE
+========================= */
+
+const currentLang=
+localStorage.getItem("lang") || "en"
+
+if(currentLang==="ar"){
+
+document.documentElement.lang="ar"
+document.documentElement.dir="rtl"
+
+document.getElementById("titleText").innerText=
+"تم حجز الموقف بنجاح"
+
+document.getElementById("descText").innerText=
+"تم تأكيد حجز الموقف الخاص بك بنجاح."
+
+document.getElementById("descText2").innerText=
+"تم تجهيز تأكيد الحجز الخاص بك وحفظ الموقف الذي اخترته."
+
+document.getElementById("continueBtn").innerText=
+"متابعة"
+
+document.getElementById("homeBtn").innerText=
+"العودة للرئيسية"
+
+document.getElementById("popupTitle").innerText=
+"تقييم الموقف"
+
+document.getElementById("popupDesc").innerText=
+"كيف كانت تجربتك مع الموقف؟"
+
+document.getElementById("submitBtn").innerText=
+"إرسال"
+
+}
+
+/* =========================
+SELECTED PARKING
+========================= */
+
+const selectedParking=
+localStorage.getItem("selectedParking") || "Parking"
+
+document.getElementById("parkingName").innerText=
+selectedParking
+
+/* =========================
+OPEN POPUP
+========================= */
+
+function openRating(){
+
+document.getElementById("popup").style.display=
+"block"
+
+document.getElementById("overlay").style.display=
+"block"
+
+}
+
+/* =========================
+SELECT FACE
+========================= */
+
+function selectFace(face){
+
+document.querySelectorAll(".face")
+.forEach(f=>{
+
+f.classList.remove("selected")
+
+})
+
+face.classList.add("selected")
+
+}
+
+/* =========================
+SUBMIT
+========================= */
+
+function submitRating(){
+
+window.location.href=
+"home.html"
+
+}
+
+</script>
+
+</body>
+</html>

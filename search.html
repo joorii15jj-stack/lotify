@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Lotify Search</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f5f7fb;
+overflow:hidden;
+transition:.3s;
+}
+
+/* DARK MODE */
+
+body.dark{
+background:#111827;
+color:white;
+}
+
+/* LAYOUT */
+
+.container{
+display:flex;
+height:100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+width:420px;
+background:white;
+padding:28px;
+overflow:auto;
+border-right:1px solid #eee;
+transition:.3s;
+}
+
+body.dark .sidebar{
+background:#1f2937;
+border-color:#374151;
+}
+
+/* BACK */
+
+.back{
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+margin-bottom:25px;
+}
+
+/* ALERT */
+
+.alert{
+background:#fee2e2;
+padding:18px;
+border-radius:18px;
+margin-bottom:25px;
+color:#b91c1c;
+font-weight:bold;
+line-height:1.7;
+}
+
+/* TITLE */
+
+.title{
+font-size:40px;
+margin-bottom:30px;
+}
+
+/* CARDS */
+
+.card{
+background:white;
+padding:26px;
+border-radius:26px;
+margin-bottom:22px;
+border:2px solid #eee;
+transition:.3s;
+}
+
+body.dark .card{
+background:#111827;
+border-color:#374151;
+}
+
+/* STATUS */
+
+.green{
+border-color:#22c55e;
+}
+
+.yellow{
+border-color:#eab308;
+}
+
+.red{
+border-color:#ef4444;
+}
+
+.status{
+display:inline-block;
+padding:9px 16px;
+border-radius:20px;
+font-weight:bold;
+margin-bottom:18px;
+font-size:15px;
+}
+
+.green .status{
+background:#dcfce7;
+color:#15803d;
+}
+
+.yellow .status{
+background:#fef9c3;
+color:#a16207;
+}
+
+.red .status{
+background:#fee2e2;
+color:#b91c1c;
+}
+
+/* TEXT */
+
+.card h2{
+font-size:29px;
+margin-bottom:18px;
+}
+
+.card p{
+font-size:17px;
+margin-bottom:12px;
+color:#6b7280;
+}
+
+body.dark .card p{
+color:#d1d5db;
+}
+
+/* BUTTON */
+
+.btn{
+width:100%;
+padding:17px;
+border:none;
+border-radius:16px;
+font-size:17px;
+font-weight:bold;
+cursor:pointer;
+margin-top:18px;
+}
+
+.book{
+background:#2563eb;
+color:white;
+}
+
+.option{
+background:#f1f5f9;
+}
+
+body.dark .option{
+background:#374151;
+color:white;
+}
+
+/* MAP */
+
+.map{
+flex:1;
+}
+
+#map{
+width:100%;
+height:100%;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+<!-- BACK -->
+
+<div class="back"
+onclick="history.back()">
+
+← Back
+
+</div>
+
+<!-- ALERT -->
+
+<div class="alert"
+id="alertText">
+
+Nearby parking suggestions based on your searched location.
+
+</div>
+
+<!-- TITLE -->
+
+<h1 class="title"
+id="titleText">
+
+Nearby Parking Spots
+
+</h1>
+
+<!-- GREEN -->
+
+<div class="card green">
+
+<div class="status"
+id="availableText">
+
+Available
+
+</div>
+
+<h2 id="greenName">
+Parking
+</h2>
+
+<p id="greenDistance">
+📍 0.3 km away
+</p>
+
+<p id="greenWalk">
+🚶 3 min walk
+</p>
+
+<p id="greenSpace">
+🅿️ 32 spaces available
+</p>
+
+<p id="greenRate">
+⭐ 96% credibility
+</p>
+
+<button class="btn book"
+onclick="goConfirm()"
+id="bookBtn">
+
+Book Now
+
+</button>
+
+</div>
+
+<!-- YELLOW -->
+
+<div class="card yellow">
+
+<div class="status"
+id="busyText">
+
+Nearly Full
+
+</div>
+
+<h2 id="yellowName">
+Parking
+</h2>
+
+<p>
+📍 0.7 km away
+</p>
+
+<p>
+🚶 7 min walk
+</p>
+
+<p>
+🅿️ 8 spaces available
+</p>
+
+<button class="btn option"
+onclick="goCompare()"
+id="optionBtn1">
+
+View Options
+
+</button>
+
+</div>
+
+<!-- RED -->
+
+<div class="card red">
+
+<div class="status"
+id="fullText">
+
+Full
+
+</div>
+
+<h2 id="redName">
+Parking
+</h2>
+
+<p>
+📍 0.9 km away
+</p>
+
+<p>
+🚶 9 min walk
+</p>
+
+<p>
+🅿️ No available spaces
+</p>
+
+<button class="btn option"
+onclick="goCompare()"
+id="optionBtn2">
+
+View Options
+
+</button>
+
+</div>
+
+</div>
+
+<!-- MAP -->
+
+<div class="map">
+
+<div id="map"></div>
+
+</div>
+
+</div>
+
+<script>
+
+/* =========================
+SETTINGS
+========================= */
+
+if(localStorage.getItem("darkMode")==="on"){
+document.body.classList.add("dark")
+}
+
+const currentLang=
+localStorage.getItem("lang") || "en"
+
+/* =========================
+LANGUAGE
+========================= */
+
+if(currentLang==="ar"){
+
+document.documentElement.lang="ar"
+document.documentElement.dir="rtl"
+
+document.getElementById("titleText").innerText=
+"المواقف القريبة"
+
+document.getElementById("alertText").innerText=
+"اقتراحات مواقف قريبة بناءً على الموقع الذي بحثت عنه."
+
+document.getElementById("availableText").innerText=
+"متاح"
+
+document.getElementById("busyText").innerText=
+"شبه ممتلئ"
+
+document.getElementById("fullText").innerText=
+"ممتلئ"
+
+document.getElementById("bookBtn").innerText=
+"احجز الآن"
+
+document.getElementById("optionBtn1").innerText=
+"عرض الخيارات"
+
+document.getElementById("optionBtn2").innerText=
+"عرض الخيارات"
+
+}
+
+/* =========================
+SEARCHED PLACE
+========================= */
+
+const searchedPlace=
+localStorage.getItem("searchedPlace") || "Extra"
+
+/* =========================
+DYNAMIC NAMES
+========================= */
+
+document.getElementById("greenName").innerText=
+searchedPlace + " Main Parking"
+
+document.getElementById("yellowName").innerText=
+searchedPlace + " Visitor Parking"
+
+document.getElementById("redName").innerText=
+searchedPlace + " Street Parking"
+
+/* =========================
+BUTTONS
+========================= */
+
+function goConfirm(){
+
+localStorage.setItem(
+"selectedParking",
+searchedPlace + " Main Parking"
+)
+
+window.location.href=
+"confirm.html"
+
+}
+
+function goCompare(){
+
+window.location.href=
+"compare.html"
+
+}
+
+/* =========================
+MAP
+========================= */
+
+const map=
+L.map('map').setView(
+[27.0174,49.6225],
+14
+)
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+maxZoom:19
+}
+).addTo(map)
+
+/* =========================
+SEARCH REAL LOCATION
+========================= */
+
+const query=
+searchedPlace +
+" Jubail Industrial City Saudi Arabia"
+
+fetch(
+`https://nominatim.openstreetmap.org/search?format=json&q=${query}`
+)
+
+.then(res=>res.json())
+
+.then(data=>{
+
+if(data.length>0){
+
+const lat=
+parseFloat(data[0].lat)
+
+const lon=
+parseFloat(data[0].lon)
+
+map.setView([lat,lon],16)
+
+/* MAIN LOCATION */
+
+L.marker([lat,lon])
+
+.addTo(map)
+
+.bindPopup(searchedPlace)
+
+.openPopup()
+
+/* GREEN */
+
+L.circleMarker(
+[lat+0.002,lon+0.001],
+{
+radius:12,
+fillColor:"#22c55e",
+color:"#fff",
+weight:2,
+fillOpacity:1
+}
+).addTo(map)
+
+/* YELLOW */
+
+L.circleMarker(
+[lat-0.002,lon+0.002],
+{
+radius:12,
+fillColor:"#eab308",
+color:"#fff",
+weight:2,
+fillOpacity:1
+}
+).addTo(map)
+
+/* RED */
+
+L.circleMarker(
+[lat+0.003,lon-0.001],
+{
+radius:12,
+fillColor:"#ef4444",
+color:"#fff",
+weight:2,
+fillOpacity:1
+}
+).addTo(map)
+
+}
+
+})
+
+</script>
+
+</body>
+</html>
